@@ -23,7 +23,6 @@ def resolve_image_path(image_path):
 conn = sqlite3.connect(DB_PATH)
 conn.execute("PRAGMA foreign_keys = ON")
 
-# Create database tables if they do not exist.
 conn.execute("""
 CREATE TABLE IF NOT EXISTS categories (
     categoryId INTEGER PRIMARY KEY,
@@ -65,7 +64,6 @@ def add_product():
         messagebox.showerror("Error", "Please enter product name and description.")
         return
 
-    # Store a relative image path so this project works on another computer.
     saved_image_path = ""
     copied_image = None
     if chosen_image:
@@ -78,7 +76,6 @@ def add_product():
             if source.suffix.lower() not in {".png", ".jpg", ".jpeg", ".gif", ".webp"}:
                 raise ValueError("Unsupported image format")
 
-            # Check that the file really is an image before copying it.
             with Image.open(source) as check_image:
                 check_image.verify()
 
@@ -147,7 +144,6 @@ def browse_products():
     table.pack(side="left", fill="both", expand=True)
     scrollbar.pack(side="right", fill="y")
 
-    # Include the image path so it can be used in the details window.
     products = conn.execute("""
         SELECT p.productId, p.productName, c.categoryName,
                p.description, p.productImage
@@ -156,7 +152,6 @@ def browse_products():
         ORDER BY p.productId DESC
     """).fetchall()
 
-    # Map each table row to its full product record.
     product_data = {}
     for product in products:
         product_id, name, category, description, image_path = product
@@ -264,7 +259,6 @@ def choose_product_image():
         with Image.open(file_path) as selected_image:
             image = selected_image.convert("RGB")
 
-        # Fill the preview area without stretching the image.
         image = ImageOps.fit(
             image,
             (220, 125),
@@ -281,7 +275,6 @@ def choose_product_image():
         messagebox.showerror("Error", "Cannot open the selected image.")
 
 
-# Create application window.
 root = tk.Tk()
 root.title("Digital Products Management System")
 root.geometry("500x750")
@@ -308,7 +301,6 @@ tk.Button(
     bg="#555555", fg="white", width=18
 ).pack(pady=5)
 
-# Fixed-size preview area; unlike a text label, its dimensions are pixels.
 preview_frame = tk.Frame(root, width=220, height=125, bg="#eeeeee")
 preview_frame.pack(pady=10)
 preview_frame.pack_propagate(False)
